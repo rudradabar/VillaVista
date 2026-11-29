@@ -59,9 +59,26 @@ module.exports.rendereditForm = async (req, res, next) => {
 module.exports.updateListing = async (req, res, next) => {
   const listing = await listings.findById(req.params.id);
   if (!listing) return next(new ExpressError(404, "Listing not found"));
+
   Object.assign(listing, req.body.listing);
+
+  if (geocodingClient) {
+    try {
+      const query = [listing.location, listing.country].filter(Boolean).join(", ");
+      const response = await geocodingClient.forwardGeocode({ query, limit: 1 }).send();
+      const geometry = response.body.features?.[0]?.geometry;
+      if (geometry) listing.geometry = geometry;
+    } catch (error) {
+      console.warn("Map location lookup failed; kept the previous map pin.");
+    }
+  }
+
   const image = imageFromUpload(req.file);
+  if (req.file && !image) {
+    return next(new ExpressError(400, "The photo upload did not return a usable image. Please try again."));
+  }
   if (image) listing.image = image;
+
   await listing.save();
   req.flash("success", "Listing updated successfully.");
   res.redirect(`/listings/${listing._id}`);
