@@ -1,5 +1,4 @@
 
-const { ref, string } = require("joi");
 const mongoose = require("mongoose");
 const { Schema } = mongoose;
 
@@ -11,11 +10,12 @@ const listingSchema = new mongoose.Schema(
     {
         title: {
             type: String,
-            require: true
+            required: true,
+            trim: true,
         },
         description: {
             type: String,
-            require: true
+            required: true,
         },
         image: {
             url: String,
@@ -23,15 +23,16 @@ const listingSchema = new mongoose.Schema(
         },
         price: {
             type: Number,
-            require: true
+            required: true,
         },
         location: {
             type: String,
-            require: true
+            required: true,
         },
         country: {
             type: String,
-            require: true
+            required: true,
+            trim: true,
         },
         reviews: [
             {
@@ -47,15 +48,17 @@ const listingSchema = new mongoose.Schema(
             type: {
                 type: String, // Don't do `{ location: { type: String } }`
                 enum: ['Point'], // 'location.type' must be 'Point'
-                required: true
+                required: true,
+                default: "Point",
             },
             coordinates: {
                 type: [Number],
-                required: true
+                required: true,
+                default: [0, 0],
             }
         },
         category: {
-            type : String ,
+            type : String,
             
 
         },

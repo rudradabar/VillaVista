@@ -1,25 +1,21 @@
 <% layout("/layouts/boilerplate") %>
-
-
-<% if (results && results.length > 0) { %>
-
-    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
-        <% for(let listing of results){ %>
-            <a href="/listings/<%= listing._id %>" class="card-link">
-                <div class="card col listing-card">
-                    <img class="card-img-top" src="<%= listing.image.url %>" alt="Card image cap" style=" height:
-                        18rem;">
-                    <div class="card-body">
-                        <p class="card-text-title">
-                            <%= listing.title%>
-                        </p>
-                        <!-- <p class="card-text"><%= listing.description%></p> -->
-                        <p class="card-text"><i class="fa fa-inr"></i>
-                            <%= listing.price.toLocaleString("en-IN")%>/night
-                                <i class="tax-info"> &nbsp; &nbsp; +18% GST</i>
-                        </p>
-                    </div>
-                </div>
-            <%}%>
-    </div>
-    <%}%>
+<h2 class="mb-4">Search results<% if (typeof query !== "undefined" && query) { %> for “<%= query %>”<% } %></h2>
+<% if (results.length) { %>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    <% for (const listing of results) { %>
+      <div class="col">
+        <a href="/listings/<%= listing._id %>" class="card-link">
+          <div class="card listing-card h-100">
+            <img class="card-img-top" src="<%= listing.image && listing.image.url ? listing.image.url : '/images/listing-placeholder.svg' %>" alt="<%= listing.title %>" onerror="this.onerror=null;this.src='/images/listing-placeholder.svg'" style="height:18rem;object-fit:cover">
+            <div class="card-body">
+              <h3 class="h5 card-text-title"><%= listing.title %></h3>
+              <p class="card-text">₹ <%= listing.price.toLocaleString("en-IN") %> / night</p>
+            </div>
+          </div>
+        </a>
+      </div>
+    <% } %>
+  </div>
+<% } else { %>
+  <p>No stays matched your search. Try another place or keyword.</p>
+<% } %>

@@ -1,14 +1,15 @@
-mapboxgl.accessToken = mapToken;
-const map = new mapboxgl.Map({
-    container: 'map',
-    style: 'mapbox://styles/mapbox/standard-satellite',
-    projection: 'globe', // Display the map as a globe, since satellite-v9 defaults to Mercator
-    zoom: 12,
-    center:listing.geometry.coordinates,
-});
+if (typeof mapboxgl !== "undefined" && typeof mapToken !== "undefined" && listing?.geometry?.coordinates?.length === 2) {
+  mapboxgl.accessToken = mapToken;
+  const coordinates = listing.geometry.coordinates;
+  const map = new mapboxgl.Map({
+    container: "map",
+    style: "mapbox://styles/mapbox/streets-v12",
+    zoom: 10,
+    center: coordinates,
+  });
 
-const marker = new mapboxgl.Marker({ color: 'black' })
-.setLngLat(listing.geometry.coordinates)
-.setPopup(new mapboxgl.Popup({offset :25}).setHTML(`<h4>${listing.title}><p>Exact Location provided after Booking</p></h4>`))
-.addTo(map);
-
+  new mapboxgl.Marker({ color: "#fe424d" })
+    .setLngLat(coordinates)
+    .setPopup(new mapboxgl.Popup({ offset: 25 }).setText(`${listing.title} · Exact location shared after booking`))
+    .addTo(map);
+}

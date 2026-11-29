@@ -11,12 +11,12 @@
             <form action="/login" method="POST" novalidate class="needs-validation">
                 <div class="mt-3">
                     <label for="username" class="form-label">Username</label>
-                    <input type="text" name="username" class="form-control" required>
+                    <input type="text" name="username" class="form-control" autocomplete="username" required>
                     
                 </div>
                 <div class="mt-3">
                     <label for="password" class="form-label">password</label>
-                    <input type="password" name="password" class="form-control" required>
+                    <input type="password" name="password" class="form-control" autocomplete="current-password" required>
                    
                 </div>
                 <button  class="btn btn-success mt-3">login</button>
@@ -24,13 +24,6 @@
 
 
             </form>
-            <div>
-                <form action="/login" method="POST">
-                  <!-- Existing local login form -->
-                </form>
-                <a href="/auth/google">
-                  <button type="button">Login with Google</button>
-                </a>
-              </div>
+            <% if (typeof googleEnabled !== "undefined" && googleEnabled) { %><p class="text-center mt-3">or <a href="/auth/google">Continue with Google</a></p><% } %>
         </div>
     </div>

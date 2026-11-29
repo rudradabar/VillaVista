@@ -1,89 +1,78 @@
-const { query } = require("express");
-const listings = require("../models/listing");
-const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
-const mapToken = process.env.MAP_TOKEN;
-const geocodingClient = mbxGeocoding({ accessToken: mapToken });
+const listings = require("../models/listing.js");
+const mbxGeocoding = require("@mapbox/mapbox-sdk/services/geocoding");
+const ExpressError = require("../utils/ExpressError.js");
 
+const geocodingClient = process.env.MAP_TOKEN
+  ? mbxGeocoding({ accessToken: process.env.MAP_TOKEN })
+  : null;
 
-
-
+function imageFromUpload(file) {
+  if (!file) return null;
+  const url = /^https?:\/\//i.test(file.path) ? file.path : `/uploads/${file.filename}`;
+  return { url, filename: file.filename };
+}
 
 module.exports.index = async (req, res) => {
-    const allListing = await listings.find({});
-    res.render("../views/listings/index.ejs", { allListing });
-}
-
-
-module.exports.rendernewForm = async (req, res) => {
-    res.render("listings/form.ejs");
+  const allListing = await listings.find({}).sort({ _id: -1 });
+  res.render("listings/index.ejs", { allListing });
 };
 
+module.exports.rendernewForm = (req, res) => res.render("listings/form.ejs");
 
-module.exports.showsallListings = async (req, res) => {
-    let { id } = req.params;
-    const listing = await listings.findById(id).populate({ path: "reviews", populate: { path: "author", } }).populate("owner");
-    if (!listing) {
-        req.flash("error", " Listing you are requested for does not exist");
-        res.render("/listings");
-    }
-    res.render("../views/listings/show.ejs", { listing });
-}
+module.exports.showsallListings = async (req, res, next) => {
+  const listing = await listings.findById(req.params.id)
+    .populate({ path: "reviews", populate: { path: "author" } })
+    .populate("owner");
+  if (!listing) return next(new ExpressError(404, "Listing not found"));
+  res.render("listings/show.ejs", { listing });
+};
 
-module.exports.rendereditForm = async (req, res) => {
-    let { id } = req.params;
-    const listing = await listings.findById(id);
-    if (!listing) {
-        req.flash("error", " Listing you are requested for does not exist");
-        res.render("/listings");
-    }
+module.exports.rendereditForm = async (req, res, next) => {
+  const listing = await listings.findById(req.params.id);
+  if (!listing) return next(new ExpressError(404, "Listing not found"));
+  const originalImageUrl = listing.image?.url || "/images/listing-placeholder.svg";
+  res.render("listings/edit.ejs", { listing, originalImageUrl });
+};
 
-    let originalImageUrl = listing.image.url;
-    originalImageUrl = originalImageUrl.replace("/upload", "/uplaod/w_150,h_100");
-    res.render("../views/listings/edit.ejs", { listing, originalImageUrl });
-}
+module.exports.updateListing = async (req, res, next) => {
+  const listing = await listings.findById(req.params.id);
+  if (!listing) return next(new ExpressError(404, "Listing not found"));
+  Object.assign(listing, req.body.listing);
+  const image = imageFromUpload(req.file);
+  if (image) listing.image = image;
+  await listing.save();
+  req.flash("success", "Listing updated successfully.");
+  res.redirect(`/listings/${listing._id}`);
+};
 
-
-module.exports.updateListing = async (req, res) => {
-    let { id } = req.params;
-    let listing = await listings.findByIdAndUpdate(id, { ...req.body.listing });
-
-    if (typeof req.file !== "undefined") {
-        let url = req.file.path;
-        let filename = req.file.filename;
-        listing.image = { url, filename };
-        await listing.save();
-    }
-    req.flash("success", " listing update successfully");
-    res.redirect("/listings");
-}
-
-module.exports.destroyListing = async (req, res) => {
-    let { id } = req.params;
-    await listings.findByIdAndDelete(id, { ...req.body.listing });
-    req.flash("success", " listing Deleted");
-    res.redirect("/listings");
-}
+module.exports.destroyListing = async (req, res, next) => {
+  const listing = await listings.findByIdAndDelete(req.params.id);
+  if (!listing) return next(new ExpressError(404, "Listing not found"));
+  req.flash("success", "Listing deleted.");
+  res.redirect("/listings");
+};
 
 module.exports.createListing = async (req, res, next) => {
+  const image = imageFromUpload(req.file);
+  if (!image) return next(new ExpressError(400, "Please choose a listing photo."));
 
-    let response = await geocodingClient.forwardGeocode({
-        query: req.body.listing.location,
-        limit: 1,
-    })
-        .send();
+  let geometry = { type: "Point", coordinates: [0, 0] };
+  if (geocodingClient) {
+    try {
+      const response = await geocodingClient.forwardGeocode({ query: req.body.listing.location, limit: 1 }).send();
+      geometry = response.body.features?.[0]?.geometry || geometry;
+    } catch (error) {
+      console.warn("Map location lookup failed; saved the listing without a map pin.");
+    }
+  }
 
-
-
-    let url = req.file.path;
-    let filename = req.file.filename;
-
-    let Listing = await new listings(req.body.listing);
-    Listing.owner = req.user._id;
-    Listing.image = { url, filename };
-    Listing.geometry = response.body.features[0].geometry;
-
-    let savedListing = await Listing.save();
-    console.log(savedListing);
-    req.flash("success", "new listing successfully created");
-    res.redirect("/listings");
-}
+  const listing = new listings({
+    ...req.body.listing,
+    owner: req.user._id,
+    image,
+    geometry,
+  });
+  await listing.save();
+  req.flash("success", "Your listing is live.");
+  res.redirect(`/listings/${listing._id}`);
+};

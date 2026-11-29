@@ -6,11 +6,8 @@ const passportLocalMongoose=require("passport-local-mongoose");
 const passport=require("passport-local-mongoose");
 
 const userSchema=new mongoose.Schema({
-    email:{
-        type:String,
-        require:true,
-
-    },
+    email: { type: String, required: true, trim: true, lowercase: true, unique: true },
+    googleId: { type: String, unique: true, sparse: true },
 
 });
 

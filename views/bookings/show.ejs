@@ -1,0 +1,28 @@
+<% layout("/layouts/boilerplate") %>
+<article class="card mx-auto my-4" style="max-width:720px">
+  <div class="card-body p-4">
+    <p class="text-danger fw-semibold text-uppercase">VillaVista · Reservation</p>
+    <h1 class="h3"><%= booking.status === "reserved" ? "Reservation recorded" : "Reservation cancelled" %></h1>
+    <p class="text-secondary">Reference: <%= booking._id %></p>
+    <% if (booking.listing) { %>
+      <h2 class="h5 mt-4"><%= booking.listing.title %></h2>
+      <p><%= booking.listing.location %>, <%= booking.listing.country %></p>
+    <% } else { %><p>This listing has since been removed.</p><% } %>
+    <hr>
+    <p><strong>Check in:</strong> <%= booking.checkIn.toLocaleDateString() %></p>
+    <p><strong>Check out:</strong> <%= booking.checkOut.toLocaleDateString() %></p>
+    <p><strong>Guests:</strong> <%= booking.guests %></p>
+    <p><strong>Total stay price:</strong> ₹ <%= booking.total.toLocaleString("en-IN") %></p>
+    <p class="text-secondary small">This demo records reservations without processing payment.</p>
+    <div class="d-flex gap-2 mt-4 no-print">
+      <button class="btn btn-danger" onclick="window.print()">Print / save as PDF</button>
+      <a class="btn btn-outline-dark" href="/bookings">My trips</a>
+      <% if (booking.status === "reserved") { %>
+        <form action="/bookings/<%= booking._id %>/cancel" method="post" onsubmit="return confirm('Cancel this reservation?')">
+          <button class="btn btn-outline-secondary">Cancel</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</article>
+<style>@media print { nav, footer, .no-print { display: none !important; } body { background: #fff !important; } .card { border: 0 !important; } }</style>

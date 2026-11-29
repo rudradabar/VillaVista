@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="VillaVista stay image placeholder">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#cde8ee"/><stop offset="1" stop-color="#f7e8d5"/></linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="940" cy="180" r="75" fill="#fff4cf"/>
+  <path d="M0 590 330 340l230 190 170-150 470 250v170H0Z" fill="#8daea2"/>
+  <path d="m0 670 300-160 260 170 240-210 400 230v100H0Z" fill="#426f67"/>
+  <text x="600" y="735" text-anchor="middle" font-family="Arial,sans-serif" font-size="42" fill="#fff">VillaVista</text>
+</svg>

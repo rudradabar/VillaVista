@@ -33,14 +33,14 @@
 
             <div>
                 <label for="image" class="form-label">Upload New Image</label>
-                <input type="file" class="form-control" name="listing[image]">
+                <input type="file" accept="image/*" class="form-control" name="listing[image]">
                 <div class="invalid-feedback">Description should be valid</div>
             </div>
 
 
             <div>
                 <label for="price" class="form-label">Price</label>
-                <br><input type="text" class="form-control" name="listing[price]" required value="<%=listing.price  %>">
+                <br><input type="number" min="1" step="1" class="form-control" name="listing[price]" required value="<%=listing.price  %>">
                 <div class="invalid-feedback">Price should be valid</div>
             </div>
             <div>
@@ -58,6 +58,10 @@
                 <div class="invalid-feedback">location should be valid</div>
 
 
+            </div>
+            <div class="mt-3">
+                <label for="category" class="form-label">Category</label>
+                <input id="category" type="text" class="form-control" name="listing[category]" value="<%= listing.category || '' %>">
             </div>
             <div>
                 <button class="btn add-btn mt-4 ">Edit</button>

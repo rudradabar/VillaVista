@@ -1,26 +1,18 @@
 const express = require("express");
 const router = express.Router();
-const { isLoggedIn, isOwner, validateListing } = require("../middleware.js");
 const wrapAsync = require("../utils/wrapAsync.js");
+const listings = require("../models/listing.js");
 
-const listings = require("../models/listing");
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
-
-
-router.post("/",async(req,res)=>{
-    // console.log(req.query.search);
-    const nameQuery = req.body.search;
-    console.log(nameQuery);
-
- const results = await listings.find({ location: new RegExp(nameQuery, "i") });
- console.log(results);
-
-    res.render("../views/listings/search.ejs", { results });
-    // const alistings=await 
-
-});
-
-
-
+router.post("/", wrapAsync(async (req, res) => {
+  const query = String(req.body.search || "").trim().slice(0, 100);
+  const results = query
+    ? await listings.find({ $or: ["title", "description", "location", "country", "category"].map((field) => ({ [field]: new RegExp(escapeRegex(query), "i") })) })
+    : [];
+  res.render("listings/search.ejs", { results, query });
+}));
 
 module.exports = router;

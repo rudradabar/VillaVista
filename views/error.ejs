@@ -1,5 +1,5 @@
 <% layout("/layouts/boilerplate") %>
-
+<% const safeMessage = typeof message === "string" && message.startsWith("Cast to ObjectId failed") ? "The requested page could not be found." : message; %>
 <div class="alert alert-danger mt-5" role="alert">
-   <p class="alert-danger"><%= message %></p>
-  </div>
+  <p class="mb-0"><%= safeMessage || "Something went wrong. Please try again." %></p>
+</div>

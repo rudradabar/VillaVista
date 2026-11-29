@@ -1,6 +1,6 @@
 const wrapAsync = (fn) => {
     return (req, res, next) => {
-        fn(req, res, next).catch(next); // Directly call .catch on the result of fn
+        Promise.resolve(fn(req, res, next)).catch(next);
     };
 };
 

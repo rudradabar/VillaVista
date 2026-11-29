@@ -1,0 +1,18 @@
+<% layout("/layouts/boilerplate") %>
+<h1 class="h2 mb-4">My trips</h1>
+<% if (bookings.length) { %>
+  <div class="row row-cols-1 row-cols-lg-2 g-3">
+    <% for (const booking of bookings) { %>
+      <div class="col"><article class="card h-100"><div class="card-body">
+        <p class="text-secondary mb-1"><%= booking.status === "reserved" ? "Reserved" : "Cancelled" %></p>
+        <h2 class="h5"><%= booking.listing ? booking.listing.title : "Listing removed" %></h2>
+        <% if (booking.listing) { %><p><%= booking.listing.location %>, <%= booking.listing.country %></p><% } %>
+        <p><%= booking.checkIn.toLocaleDateString() %> – <%= booking.checkOut.toLocaleDateString() %> · <%= booking.guests %> guest(s)</p>
+        <p><strong>₹ <%= booking.total.toLocaleString("en-IN") %></strong> total</p>
+        <a class="btn btn-outline-dark" href="/bookings/<%= booking._id %>">View reservation</a>
+      </div></article></div>
+    <% } %>
+  </div>
+<% } else { %>
+  <p>You haven’t reserved a stay yet.</p><a class="btn btn-danger" href="/listings">Explore stays</a>
+<% } %>

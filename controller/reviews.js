@@ -1,14 +1,14 @@
 const Review = require("../models/review.js");
 const listings = require("../models/listing.js");
 
-module.exports.createReview=async(req, res) => {
+module.exports.createReview = async (req, res, next) => {
     let listing = await listings.findById(req.params.id);
-    let newReview = await new Review(req.body.review);
-    newReview.author = req.user._id;
+    if (!listing) return next(new (require("../utils/ExpressError"))(404, "Listing not found"));
+    let newReview = new Review({ ...req.body.review, author: req.user._id });
     listing.reviews.push(newReview);
     await newReview.save();
     await listing.save();
-    req.flash("success", "Review created");
+    req.flash("success", "Review added.");
     res.redirect(`/listings/${listing._id}`);
 }
 

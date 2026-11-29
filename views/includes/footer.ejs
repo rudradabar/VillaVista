@@ -1,25 +1,14 @@
-<footer>
-    <div class="f-container">
-        <div class="f-socilas">
-            <i class="fa-brands fa-square-facebook"></i>
-            <i class="fa-brands fa-square-instagram"></i>
-            <i class="fa-brands fa-linkedin"></i>
-        </div>
-        <h6>&copy 2024 Airbnb ,inc</h6>
-        <style>
-            .f-tools{
-                text-decoration: none;
-            }
-            a{
-                color: black;
-            }
-        </style>
-        <div class="f-tools">
-            <a class="aa" href="/">Privacy</a>
-            <a class="aa" href="/">Terms</a>
-            <a class="aa"  href="/">Sitemap</a>
-        </div>
-    </div>
-
-
+<footer class="border-top mt-5 py-4">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <small class="text-secondary">&copy; <%= new Date().getFullYear() %> VillaVista. All rights reserved.</small>
+    <nav class="d-flex flex-wrap gap-3" aria-label="Footer">
+      <a href="/listings">Explore</a>
+      <a href="/listings/new">Host a stay</a>
+      <% if (currUser) { %>
+        <a href="/bookings">My trips</a>
+      <% } else { %>
+        <a href="/signup">Create an account</a>
+      <% } %>
+    </nav>
+  </div>
 </footer>
