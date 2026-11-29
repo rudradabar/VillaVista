@@ -8,8 +8,30 @@ const geocodingClient = process.env.MAP_TOKEN
 
 function imageFromUpload(file) {
   if (!file) return null;
-  const url = /^https?:\/\//i.test(file.path) ? file.path : `/uploads/${file.filename}`;
-  return { url, filename: file.filename };
+
+  const remoteUrl = [
+    file.path,
+    file.secure_url,
+    file.url,
+    file.cloudinary?.secure_url,
+    file.cloudinary?.url,
+  ].find((value) => typeof value === "string" && /^https?:\/\//i.test(value.trim()));
+
+  const filename = [
+    file.filename,
+    file.public_id,
+    file.cloudinary?.public_id,
+  ].find((value) => typeof value === "string" && value.trim() && value !== "undefined");
+
+  if (remoteUrl) return { url: remoteUrl, filename: filename || "" };
+
+  const localPath = typeof file.path === "string" && !/^https?:\/\//i.test(file.path)
+    ? file.path.split(/[\\/]/).pop()
+    : "";
+  const localFilename = filename || localPath;
+
+  if (!localFilename || localFilename === "undefined") return null;
+  return { url: `/uploads/${encodeURIComponent(localFilename)}`, filename: localFilename };
 }
 
 module.exports.index = async (req, res) => {
