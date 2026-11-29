@@ -10,7 +10,8 @@ let storage;
 let cloudinary = null;
 
 if (hasCloudinaryCredentials) {
-  cloudinary = require("cloudinary").v2;
+  const cloudinarySdk = require("cloudinary");
+  cloudinary = cloudinarySdk.v2;
   const CloudinaryStorage = require("multer-storage-cloudinary");
   cloudinary.config({
     cloud_name: process.env.CLOUD_NAME,
@@ -18,7 +19,7 @@ if (hasCloudinaryCredentials) {
     api_secret: process.env.CLOUD_API_SECRET || process.env.CLOUD_API_SECRTE,
   });
   storage = new CloudinaryStorage({
-    cloudinary,
+    cloudinary: cloudinarySdk,
     params: { folder: "villavista", allowed_formats: ["jpg", "jpeg", "png", "webp"] },
   });
 } else {
