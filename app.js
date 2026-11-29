@@ -8,6 +8,7 @@ const path = require("path");
 const ExpressError = require("./utils/ExpressError.js");
 const ejsMate = require("ejs-mate");
 const session = require("express-session");
+const MongoStore = require("connect-mongo");
 const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
@@ -31,10 +32,16 @@ app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "public")));
 
 const sessionSecret = process.env.SESSION_SECRET || "villavista-local-development-secret-change-before-deploy";
+const mongoUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/wanderlust";
 if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
   throw new Error("SESSION_SECRET must be set in production.");
 }
 app.use(session({
+  store: MongoStore.create({
+    mongoUrl: mongoUri,
+    collectionName: "sessions",
+    ttl: 7 * 24 * 60 * 60,
+  }),
   secret: sessionSecret,
   resave: false,
   saveUninitialized: false,
@@ -121,7 +128,6 @@ app.use((err, req, res, next) => {
 });
 
 const port = Number(process.env.PORT) || 3003;
-const mongoUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/wanderlust";
 
 async function start() {
   await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
